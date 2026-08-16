@@ -217,6 +217,42 @@ const getPaymentsReport = async (startDate, endDate) => {
   ]);
 };
 
+const getDashboardStats = async () => {
+  const totalOrders = await Order.countDocuments();
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+
+  const todayOrders = await Order.find({ createdAt: { $gte: startOfToday } });
+  const todayOrdersCount = todayOrders.length;
+  const todaySales = todayOrders.reduce((sum, o) => sum + (o.grandTotal || 0), 0);
+
+  const pendingOrders = await Order.countDocuments({
+    orderStatus: { $in: ['PLACED', 'CONFIRMED', 'PROCESSING', 'READY_FOR_DELIVERY', 'OUT_FOR_DELIVERY'] }
+  });
+  const deliveredOrders = await Order.countDocuments({
+    orderStatus: { $in: ['DELIVERED', 'COMPLETED'] }
+  });
+
+  const unpaidOrders = await Order.find({ paymentStatus: { $ne: 'PAID' } });
+  const pendingPayments = unpaidOrders.reduce((sum, o) => sum + ((o.grandTotal || 0) - (o.paidAmount || 0)), 0);
+
+  const Customer = require('../models/Customer');
+  const Salesman = require('../models/Salesman');
+  const totalCustomers = await Customer.countDocuments();
+  const totalSalesmen = await Salesman.countDocuments();
+
+  return {
+    totalOrders,
+    todayOrdersCount,
+    todaySales,
+    pendingOrders,
+    deliveredOrders,
+    pendingPayments,
+    totalCustomers,
+    totalSalesmen
+  };
+};
+
 module.exports = {
   getSalesReport,
   getDailySalesReport,
@@ -225,5 +261,6 @@ module.exports = {
   getSalesByRouteReport,
   getSalesByProductReport,
   getOrdersReport,
-  getPaymentsReport
+  getPaymentsReport,
+  getDashboardStats
 };

@@ -14,6 +14,7 @@ const paymentRoutes = require('./payment.routes');
 const notificationRoutes = require('./notification.routes');
 const reportRoutes = require('./report.routes');
 const auditLogRoutes = require('./auditLog.routes');
+const ledgerRoutes = require('./ledger.routes');
 
 router.use('/auth', authRoutes);
 router.use('/customers', customerRoutes);
@@ -24,7 +25,9 @@ router.use('/products', productRoutes);
 router.use('/visits', visitRoutes);
 router.use('/orders', orderRoutes);
 router.use('/deliveries', deliveryRoutes);
+router.use('/delivery', deliveryRoutes);
 router.use('/payments', paymentRoutes);
+router.use('/ledger', ledgerRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/reports', reportRoutes);
 router.use('/audit-logs', auditLogRoutes);

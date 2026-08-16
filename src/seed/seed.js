@@ -8,10 +8,20 @@ const Category = require('../models/Category');
 const Product = require('../models/Product');
 const { ROLES } = require('../constants/roles');
 
-const seedData = async () => {
+const seedData = async (shouldDisconnect = true) => {
   try {
-    console.log('[Seed] Connecting to Database...');
-    await mongoose.connect(env.MONGODB_URI);
+    if (mongoose.connection.readyState !== 1) {
+      console.log('[Seed] Connecting to Database...');
+      try {
+        await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
+      } catch (err) {
+        console.warn(`[Seed Warning] Remote DB connection failed (${err.message}). Using MongoMemoryServer...`);
+        const { MongoMemoryServer } = require('mongodb-memory-server');
+        const mongod = await MongoMemoryServer.create();
+        await mongoose.connect(mongod.getUri());
+      }
+    }
+
     console.log('[Seed] Clearing existing collection data...');
 
     await User.deleteMany({});
@@ -168,12 +178,22 @@ const seedData = async () => {
     console.log(' SHOPKEEPER Credentials: patelstore@gmail.com / ShopkeeperPassword123!');
     console.log('=================================================\n');
 
-    await mongoose.disconnect();
-    process.exit(0);
+    if (shouldDisconnect) {
+      await mongoose.disconnect();
+      process.exit(0);
+    }
   } catch (error) {
     console.error('[Seed Error]', error);
-    process.exit(1);
+    if (shouldDisconnect) {
+      process.exit(1);
+    } else {
+      throw error;
+    }
   }
 };
 
-seedData();
+if (require.main === module) {
+  seedData(true);
+}
+
+module.exports = { seedData };

@@ -13,9 +13,11 @@ const registerSchema = Joi.object({
 });
 
 const loginSchema = Joi.object({
-  emailOrMobile: Joi.string().required(),
+  emailOrMobile: Joi.string().optional(),
+  email: Joi.string().optional(),
+  mobile: Joi.string().optional(),
   password: Joi.string().required()
-});
+}).or('emailOrMobile', 'email', 'mobile');
 
 const refreshTokenSchema = Joi.object({
   refreshToken: Joi.string().required()

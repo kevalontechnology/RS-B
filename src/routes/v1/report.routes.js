@@ -8,6 +8,7 @@ const { ROLES } = require('../../constants/roles');
 router.use(authenticate);
 router.use(authorize(ROLES.ADMIN));
 
+router.get('/dashboard', reportController.getDashboardStats);
 router.get('/sales', reportController.getSalesReport);
 router.get('/sales/daily', reportController.getDailySalesReport);
 router.get('/sales/monthly', reportController.getMonthlySalesReport);

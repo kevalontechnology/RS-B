@@ -18,8 +18,9 @@ const register = asyncWrapper(async (req, res) => {
 });
 
 const login = asyncWrapper(async (req, res) => {
-  const { emailOrMobile, password } = req.body;
-  const result = await authService.login(emailOrMobile, password);
+  const identifier = req.body.emailOrMobile || req.body.email || req.body.mobile;
+  const { password } = req.body;
+  const result = await authService.login(identifier, password);
   await auditLogService.createAuditLog({
     userId: result.user._id,
     role: result.user.role,

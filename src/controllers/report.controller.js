@@ -50,6 +50,11 @@ const getPaymentsReport = asyncWrapper(async (req, res) => {
   return successResponse(res, 200, 'Payments summary report retrieved', report);
 });
 
+const getDashboardStats = asyncWrapper(async (req, res) => {
+  const stats = await reportService.getDashboardStats();
+  return successResponse(res, 200, 'Dashboard overview stats retrieved', stats);
+});
+
 module.exports = {
   getSalesReport,
   getDailySalesReport,
@@ -58,5 +63,6 @@ module.exports = {
   getSalesByRouteReport,
   getSalesByProductReport,
   getOrdersReport,
-  getPaymentsReport
+  getPaymentsReport,
+  getDashboardStats
 };
